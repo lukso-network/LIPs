@@ -323,6 +323,12 @@ Each entry in the `LSP23CrossChainDeployment` array contains the data necessary 
 | `salt`               | `string` | OPTIONAL | The `bytes32` salt value (hex-encoded with `0x` prefix) used during the CREATE2 deployment.                                                                                        |
 | `initialControllers` | `array`  | REQUIRED | Array of [Initial Controller Objects](#initial-controller-object) describing each controller's permissions at deployment time.                                                     |
 
+The `factoryAddress` MUST be the address of the LSP23 factory that the profile was created with, for example the LSP23 Linked Contracts Factory V1 (`0x2300000A84D25dF63081feAa37ba6b62C4c89a30`) or V2 (`0x2302222D55e2087a5e092E57e1D35Ed24C4123E3`) (see [LSP23 Factory Versions](./LSP-23-LinkedContractsFactory.md#factory-versions)). The profile's address depends on this factory, so the factory is stored per profile and never changes.
+
+To deploy the profile on another chain, consuming tools MUST send the stored `deploymentCalldata` to the stored `factoryAddress`. They MUST NOT substitute another factory, such as a newer or default one. Profiles created with V1 are therefore deployed on other chains with V1, and profiles created with V2 with V2. Tools MUST NOT modify or replace the `factoryAddress` or `deploymentCalldata` of an existing entry when importing, migrating or re-exporting a backup.
+
+If an entry has no `factoryAddress`, for example in a backup written by an older tool, consuming tools MUST treat it as the V1 factory `0x2300000A84D25dF63081feAa37ba6b62C4c89a30` when reading it, and MUST NOT write this value into the backup.
+
 **Example:**
 
 ```json
@@ -541,6 +547,10 @@ Backup files -- whether encrypted or not -- SHOULD be stored in secure locations
 - Offline/air-gapped storage
 
 Backup files SHOULD NOT be stored in plaintext on cloud services, email, or other locations accessible to third parties.
+
+### Existing code at the profile address
+
+When a profile created with the LSP23 factory V1 is deployed on another chain, code may already exist at its `profileAddress`, deployed by someone else with a different initialization. Before treating this code as the profile, consuming tools MUST perform the checks described in the [LSP23 Security Considerations](./LSP-23-LinkedContractsFactory.md#security-considerations).
 
 ### Checksummed addresses
 
