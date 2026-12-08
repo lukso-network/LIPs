@@ -104,7 +104,7 @@ _Parameters:_
 
 _Returns_: address, address , the addresses of the deployed primary and secondary contract proxies.
 
-The primary contract proxy MUST be deployed with `CREATE2` using the following salt, which commits to every deployment parameter, including the initialization calldata of the primary contract:
+The primary contract proxy MUST be deployed with `CREATE2` using the following salt, which commits to the deployment parameters (excluding `fundingAmount`), including the initialization calldata of the primary contract:
 
 ```solidity
 bytes32 primaryContractProxySalt = keccak256(
@@ -124,6 +124,8 @@ bytes32 primaryContractProxySalt = keccak256(
 The secondary contract proxy MUST be deployed with `CREATE2` using the salt `keccak256(abi.encodePacked(primaryContractAddress))`.
 
 `computeERC1167Addresses` MUST return the addresses computed with the same salts.
+
+The `fundingAmount` fields of the primary and secondary contracts are intentionally not part of the salt (for both `deployContracts` and `deployERC1167Proxies`), so the same contracts can have the same addresses on chains with different or no funding. Deployers sending native value at creation SHOULD check that their own transaction succeeded and handle contracts that are already deployed (for example, by funding them with a normal transfer).
 
 _Example:_ with the factory at `0x2302222D55e2087a5e092E57e1D35Ed24C4123E3` and these parameters:
 
