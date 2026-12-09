@@ -155,6 +155,8 @@ _Parameters:_
 - secondaryContract: Address of the secondary contract.
 - calldataToPostDeploymentModule: Calldata for the post-deployment module.
 
+The standard does not define who is allowed to call `executePostDeployment`. Access control for this function is left to each post-deployment module implementation.
+
 ## Implementation
 
 An implementation can be found in the [lukso-network/lsp-smart-contracts](https://github.com/lukso-network/lsp-smart-contracts/blob/main/packages/lsp23-contracts/contracts/LSP23LinkedContractsFactory-v2.sol) repository (`LSP23LinkedContractsFactoryV2`).
