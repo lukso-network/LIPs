@@ -278,6 +278,11 @@ BitArray representation: `0x0000000000000000000000000000000000000000000000000000
 
 - Allows changing existing extension address/es for function selectors stored under [LSP17Extension](./LSP-0-ERC725Account.md#lsp17extension) data key.
 
+> **Warning**
+> `ADDEXTENSIONS` and `CHANGEEXTENSIONS` are not restricted by [`AddressPermissions:AllowedCalls:<address>`](#addresspermissionsallowedcallsaddress) or [`AddressPermissions:AllowedERC725YDataKeys:<address>`](#addresspermissionsallowederc725ydatakeysaddress). Either permission alone lets a controller store any address under an [`LSP17Extension:<bytes4>`](./LSP-0-ERC725Account.md#lsp17extension) data key: `ADDEXTENSIONS` when that key is unset, `CHANGEEXTENSIONS` when it is already set. The Key Manager checks the length of the stored value. The only other check is that the Key Manager address cannot be the extension for [`lsp20VerifyCall`](./LSP-20-CallVerification.md#lsp20verifycall) and [`lsp20VerifyCallResult`](./LSP-20-CallVerification.md#lsp20verifycallresult). This standard specifies no further restriction on the address or the selector.
+>
+> A call to that selector, from any caller, is forwarded to the stored address when the target does not implement the selector. The forward is a `CALL` made by the target, so the callee sees the target as `msg.sender` ([LSP17-ContractExtension](./LSP-17-ContractExtension.md#calling-extensions)). If the stored address is a token and the selector is a transfer or an approval, any caller can make the target move its own tokens or set an allowance, with no operator allowance. The same holds for NFTs and for every contract that trusts `msg.sender`, including the owner-only settings of an [LSP11](./LSP-11-BasicSocialRecovery.md) social recovery contract owned by the target. The target's native LYX balance cannot be moved this way.
+
 #### `ADDUNIVERSALRECEIVERDELEGATE`
 
 BitArray representation: `0x0000000000000000000000000000000000000000000000000000000000000020`
