@@ -38,6 +38,8 @@ Executes a signed transaction on behalf of a Universal Profile using `executeRel
   - `signature` - The signed message according to LSP6 specification.
   - `nonce` - The nonce of the KeyManager fetched by calling `getNonce(address address, uint128 channelId)` on the LSP6 KeyManager contract.
   - `validityTimestamps` (optional) - Two concatenated `uint128` timestamps which indicate a time duration for which the transaction will be considered valid. If no validityTimestamps parameter is passed the relayer should assume that validityTimestamps is `0` and the transaction will be valid indefinitely until it is executed.
+  - `domain` (optional domain for future dapp or custom funding)
+  - `chainId` chainId for the transaction (readable without an abi decode of the LSP25 data)
 
 ##### Request body
 
@@ -49,7 +51,9 @@ Executes a signed transaction on behalf of a Universal Profile using `executeRel
     "signature": "0x43c958b1729586749169599d7e776f18afc6223c7da21107161477d291d497973b4fc50a724b1b2ab98f3f8cf1d5cdbbbdf3512e4fbfbdc39732229a15beb14a1b",
     "nonce": 1, // KeyManager nonce
     "validityTimestamps": "0x0000000000000000000000006420f3f000000000000000000000000065ec82d0"
-  }
+  },
+  "chainId": 42, // chain Id readable outside of LSP25 for the relayer (this is what goes into the logs for example)
+  "domain": "DAPPDOMAIN", // For future custom or dapp funding.
 }
 ```
 
@@ -65,7 +69,9 @@ Executes a signed transaction on behalf of a Universal Profile using `executeRel
 
 Returns the available quota left for a registered Universal Profile.
 
-- `signature` - The result of signing a hash calculated as an EIP-712 hash where the message is keccak256(`address`, `timestamp`).
+- `signature` - The result of signing a hash calculated as an EIP-712 hash where the message is
+  - keccak256(`address`, `timestamp`) without chainId or domain
+  - keccak255(`address`, `timestamp`, `chainId`, `domain` || '')
 - `address` - The controller address with permissions on the Universal Profile used to create the signature value.
 - `timestamp` - Represents the time the signature was created. Must be +/- 300 seconds from current time to be considered a valid request. Value should be `int`, `int256`, `uint` or `uint256`.
 
@@ -76,6 +82,8 @@ Returns the available quota left for a registered Universal Profile.
   "address": "0xBB645D97B0c7D101ca0d73131e521fe89B463BFD",
   "timestamp": 1656408193,
   "signature": "0xf480c87a352d42e49112257cc6afab0ff8365bb769424bb42e79e78cd11debf24fd5665b03407d8c2ce994cf5d718031a51a657d4308f146740e17e15b9747ef1b"
+  "chainId": 42, // Optional in relayer v1, required in relayer v2
+  "domain": "DAPPDOMAIN", // Optional dapp domain for future extendability of custom or dapp funding.
 }
 ```
 
@@ -83,10 +91,18 @@ Returns the available quota left for a registered Universal Profile.
 
 ```json
 {
-  "quota": 1543091, // You have YYY left
+  "quota": 1543091, // You have YYY left (includes custom or dapp funding)
   "unit": "gas", // could be "lyx", "transactionCount"
   "totalQuota": 5000000, // total gas for the month
-  "resetDate": 1656408193
+  "resetDate": 1656408193, // reset data is always the same across all chains.
+  "networks": { // future relayer v2 cross chain quote
+    "42": {
+      "quota": 1543091, // You have YYY left (includes custom or dapp funding if enabled)
+      "unit": "gas", // could be "lyx", "transactionCount"
+      "totalQuota": 5000000, // total gas for the month (user quota only, no dapp funding)
+    },
+    ...
+  }
 }
 ```
 
